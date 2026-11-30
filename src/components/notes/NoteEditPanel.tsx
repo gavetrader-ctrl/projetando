@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Note, NoteConnection, NoteLink, NOTE_THEMES, EMOJI_TAGS } from '@/types/note';
+import { Note, NoteConnection, NoteLink, NoteFolder, NOTE_THEMES, EMOJI_TAGS } from '@/types/note';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -10,6 +10,8 @@ import { Project, Idea } from '@/types/project';
 
 interface NoteEditPanelProps {
   note: Note;
+  folders?: NoteFolder[];
+  onMoveFolder?: (id: string | null) => void;
   onUpdate: (id: string, updates: Partial<Note>) => void;
   onDelete: (id: string) => void;
   onClose: () => void;
@@ -36,7 +38,7 @@ const FONT_COLORS = [
   { value: 'hsl(30 80% 55%)', label: '🟧 Laranja' },
 ];
 
-export function NoteEditPanel({ note, onUpdate, onDelete, onClose, connections = [], notes = [], onDeleteConnection, projects = [], ideas = [], onConvertToIdea, onConvertToProject, onLinkTarget, onUnlinkTarget }: NoteEditPanelProps) {
+export function NoteEditPanel({ note, folders = [], onMoveFolder, onUpdate, onDelete, onClose, connections = [], notes = [], onDeleteConnection, projects = [], ideas = [], onConvertToIdea, onConvertToProject, onLinkTarget, onUnlinkTarget }: NoteEditPanelProps) {
   const titleInputRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState(note.title);
   const [content, setContent] = useState(note.content);
@@ -47,6 +49,7 @@ export function NoteEditPanel({ note, onUpdate, onDelete, onClose, connections =
   const [links, setLinks] = useState<NoteLink[]>(note.links ?? []);
   const [linkUrl, setLinkUrl] = useState('');
   const [linkDesc, setLinkDesc] = useState('');
+  const [folderId, setFolderId] = useState(note.folderId ?? 'none');
 
   useEffect(() => {
     setTitle(note.title);
@@ -56,6 +59,7 @@ export function NoteEditPanel({ note, onUpdate, onDelete, onClose, connections =
     setFontSize(note.fontSize);
     setFontColor(note.fontColor);
     setLinks(note.links ?? []);
+    setFolderId(note.folderId ?? 'none');
   }, [note]);
 
   useEffect(() => {
@@ -63,7 +67,9 @@ export function NoteEditPanel({ note, onUpdate, onDelete, onClose, connections =
   }, [note.id]);
 
   const handleSave = () => {
-    onUpdate(note.id, { title, content, theme, emojiTag, fontSize, fontColor, links });
+    const targetFolder = folderId === 'none' ? null : folderId;
+    onUpdate(note.id, { title, content, theme, emojiTag, fontSize, fontColor, links, folderId: targetFolder });
+    if (targetFolder !== (note.folderId ?? null)) onMoveFolder?.(targetFolder);
   };
 
   const createdDate = new Date(note.createdAt);
@@ -105,11 +111,11 @@ export function NoteEditPanel({ note, onUpdate, onDelete, onClose, connections =
   };
 
   return (
-    <div className="w-80 bg-card border-l border-border h-full overflow-y-auto p-4 space-y-4">
+    <div className="absolute right-0 inset-y-0 z-40 w-80 max-w-full md:relative md:shrink-0 bg-card border-l border-border h-full overflow-y-auto p-4 space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-bold text-primary">Editar Nota</h3>
-        <Button variant="ghost" size="icon" onClick={onClose} className="h-7 w-7">
+        <Button variant="ghost" size="icon" aria-label="Fechar edição" onClick={onClose} className="h-7 w-7">
           <X className="h-4 w-4" />
         </Button>
       </div>
@@ -133,6 +139,16 @@ export function NoteEditPanel({ note, onUpdate, onDelete, onClose, connections =
       </div>
 
       {/* Content */}
+      <div className="space-y-1.5">
+        <Label htmlFor="note-folder" className="text-xs">Pasta</Label>
+        <Select value={folderId} onValueChange={setFolderId}>
+          <SelectTrigger id="note-folder" className="h-8 text-xs"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="none">Sem pasta</SelectItem>
+            {folders.map(folder => <SelectItem key={folder.id} value={folder.id}>{folder.name}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
       <div className="space-y-1.5">
         <Label className="text-xs">Conteúdo</Label>
         <Textarea value={content} onChange={e => setContent(e.target.value)} placeholder="Use **negrito**, | para tabelas..." className="min-h-[120px] text-sm" />

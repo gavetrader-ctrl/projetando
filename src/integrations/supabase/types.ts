@@ -175,11 +175,33 @@ export type Database = {
           },
         ]
       }
+      note_folders: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notes: {
         Row: {
           content: string
           created_at: string
           emoji_tag: string
+          folder_id: string | null
           font_color: string
           font_size: number
           height: number
@@ -199,6 +221,7 @@ export type Database = {
           content?: string
           created_at?: string
           emoji_tag?: string
+          folder_id?: string | null
           font_color?: string
           font_size?: number
           height?: number
@@ -218,6 +241,7 @@ export type Database = {
           content?: string
           created_at?: string
           emoji_tag?: string
+          folder_id?: string | null
           font_color?: string
           font_size?: number
           height?: number
@@ -233,7 +257,15 @@ export type Database = {
           user_id?: string
           width?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "notes_folder_id_fkey"
+            columns: ["folder_id"]
+            isOneToOne: false
+            referencedRelation: "note_folders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       projects: {
         Row: {

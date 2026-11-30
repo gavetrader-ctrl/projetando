@@ -6,6 +6,7 @@ export interface NoteLink {
 
 export interface Note {
   id: string;
+  folderId?: string | null;
   title: string;
   content: string;
   positionX: number;
@@ -27,6 +28,11 @@ export interface NoteConnection {
   id: string;
   sourceNoteId: string;
   targetNoteId: string;
+}
+
+export interface NoteFolder {
+  id: string;
+  name: string;
 }
 
 export const NOTE_THEMES: Record<string, { bg: string; border: string; label: string }> = {

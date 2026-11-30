@@ -2,12 +2,14 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PropsWithChildren } from 'react';
-import type { Note, NoteConnection } from '@/types/note';
+import type { Note, NoteConnection, NoteFolder } from '@/types/note';
 import Notes from '@/pages/Notes';
 
 const state = vi.hoisted(() => ({
   notes: [] as Note[],
   connections: [] as NoteConnection[],
+  folders: [] as NoteFolder[],
+  saveFolder: vi.fn(),
   addNote: vi.fn(),
   updateNote: vi.fn(),
 }));
@@ -15,6 +17,9 @@ const state = vi.hoisted(() => ({
 vi.mock('@/hooks/useNotes', () => ({
   useNotes: () => ({
     notes: state.notes,
+    folders: state.folders,
+    saveFolder: state.saveFolder,
+    deleteFolder: vi.fn(),
     connections: state.connections,
     loading: false,
     addNote: state.addNote,
@@ -42,6 +47,8 @@ vi.mock('@xyflow/react', async importOriginal => ({
 beforeEach(() => {
   vi.clearAllMocks();
   state.notes = [];
+  state.folders = [{ id: 'folder-1', name: 'Trabalho' }];
+  state.saveFolder.mockResolvedValue({ id: 'folder-2', name: 'Estudos' });
   state.addNote.mockImplementation(async (draft: Partial<Note>) => {
     const note: Note = {
       id: `note-${state.notes.length + 1}`,
@@ -132,5 +139,23 @@ describe('links on a note', () => {
       'note-1',
       expect.objectContaining({ links: [] }),
     ));
+  });
+});
+
+describe('notes in named folders', () => {
+  it('creates a note inside the selected folder', async () => {
+    openNotes();
+    fireEvent.click(screen.getByRole('button', { name: 'Trabalho 0' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Nova Nota' }));
+    await screen.findByPlaceholderText('Título da nota');
+    expect(state.addNote).toHaveBeenCalledWith(expect.objectContaining({ folderId: 'folder-1' }));
+  });
+
+  it('saves the name entered for a new folder', async () => {
+    openNotes();
+    fireEvent.click(screen.getByRole('button', { name: 'Nova Pasta' }));
+    fireEvent.change(screen.getByLabelText('Nome da pasta'), { target: { value: 'Estudos' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar pasta' }));
+    await waitFor(() => expect(state.saveFolder).toHaveBeenCalledWith('Estudos', undefined));
   });
 });
