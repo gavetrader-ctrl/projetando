@@ -12,6 +12,7 @@ import Timeline from "./pages/Timeline";
 import Activities from "./pages/Activities";
 import Orbit from "./pages/Orbit";
 import NotFound from "./pages/NotFound";
+import { MobileNavigation } from "./components/MobileNavigation";
 
 const queryClient = new QueryClient();
 
@@ -19,7 +20,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) return <div className="min-h-screen bg-background flex items-center justify-center"><span className="text-primary animate-pulse text-lg font-display">Carregando...</span></div>;
   if (!user) return <Navigate to="/auth" replace />;
-  return <>{children}</>;
+  return <div className="mobile-page">{children}<MobileNavigation /></div>;
 }
 
 function AuthRoute({ children }: { children: React.ReactNode }) {

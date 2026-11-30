@@ -184,14 +184,14 @@ export default function Notes() {
 
   if (loading) {
     return (
-      <div className="h-screen w-screen bg-background flex items-center justify-center">
+      <div className="mobile-canvas w-full bg-background flex items-center justify-center">
         <span className="text-primary animate-pulse text-lg font-display">Carregando notas...</span>
       </div>
     );
   }
 
   return (
-    <div className="relative h-screen w-screen bg-background flex overflow-hidden">
+    <div className="mobile-canvas relative w-full bg-background flex overflow-hidden">
       {foldersOpen && <>
         <div className="absolute inset-0 z-20 bg-background/80 md:hidden" onClick={() => setFoldersOpen(false)} />
         <NoteFoldersSidebar folders={folders} notes={notes} selected={selectedFolder} onSelect={selectFolder} onClose={() => setFoldersOpen(false)} onSave={saveFolder} onDelete={deleteFolder} />
@@ -226,9 +226,9 @@ export default function Notes() {
           <MiniMap
             nodeColor={() => 'hsl(175 80% 50%)'}
             maskColor="hsl(220 20% 7% / 0.8)"
-            className="!bg-card !border-border !rounded-lg"
+            className="hidden md:block !bg-card !border-border !rounded-lg"
           />
-          <Panel position="bottom-left" className="text-xs text-muted-foreground glass px-3 py-1.5 rounded-lg">
+          <Panel position="bottom-left" className="hidden md:block text-xs text-muted-foreground glass px-3 py-1.5 rounded-lg">
             Clique para editar • Arraste para mover • Conecte arrastando dos pontos
           </Panel>
         </ReactFlow>

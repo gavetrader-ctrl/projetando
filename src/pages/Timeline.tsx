@@ -200,7 +200,7 @@ export default function Timeline() {
 
       {/* Filter bar */}
       <div className="px-4 py-3 flex flex-col sm:flex-row items-center gap-3 border-b border-border bg-card/50">
-        <ToggleGroup type="single" value={filter} onValueChange={(v) => v && setFilter(v as TimeFilter)} className="bg-secondary/50 rounded-lg p-1">
+        <ToggleGroup type="single" value={filter} onValueChange={(v) => v && setFilter(v as TimeFilter)} className="max-w-full flex-wrap bg-secondary/50 rounded-lg p-1">
           {[
             { value: '6h', label: '6h' },
             { value: 'day', label: 'Dia' },
@@ -223,7 +223,7 @@ export default function Timeline() {
           <Button variant="ghost" size="icon" onClick={() => setAnchor(a => navigate_time(filter, a, -1))} className="h-8 w-8">
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <span className="text-sm font-medium text-foreground min-w-[180px] text-center capitalize">
+          <span className="text-sm font-medium text-foreground min-w-0 sm:min-w-[180px] text-center capitalize">
             {getRangeLabel(filter, anchor)}
           </span>
           <Button variant="ghost" size="icon" onClick={() => setAnchor(a => navigate_time(filter, a, 1))} className="h-8 w-8">

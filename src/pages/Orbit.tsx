@@ -85,23 +85,23 @@ export default function Orbit() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <header className="border-b border-border px-4 py-3 flex items-center gap-3">
+      <header className="border-b border-border px-4 py-3 flex flex-wrap items-center gap-3">
         <Button variant="ghost" size="sm" onClick={() => navigate('/')} className="gap-2 text-muted-foreground">
           <ArrowLeft className="h-4 w-4" /> Dashboard
         </Button>
         <h1 className="font-display tracking-wider text-primary text-lg">Órbita de Projetos</h1>
       </header>
 
-      <div className="flex flex-1 min-h-0">
+      <div className="flex flex-col md:flex-row flex-1 min-h-0 min-w-0">
         {/* Sidebar */}
-        <aside className="w-[240px] border-r border-border bg-card/50 flex flex-col">
+        <aside className="w-full md:w-[240px] md:shrink-0 md:border-r border-border bg-card/50 flex flex-col">
           <div className="p-3 border-b border-border">
             <div className="relative">
               <Search className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Procurar" className="pl-8 h-9 bg-secondary border-border text-sm" />
             </div>
           </div>
-          <div className="flex-1 overflow-y-auto p-2 space-y-1">
+          <div className="max-h-40 md:max-h-none flex-1 overflow-y-auto p-2 space-y-1">
             {filtered.map((p) => (
               <button
                 key={p.id}
@@ -120,11 +120,11 @@ export default function Orbit() {
         </aside>
 
         {/* Canvas */}
-        <main className="flex-1 relative overflow-auto flex items-center justify-center">
+        <main className="min-w-0 min-h-[440px] flex-1 relative overflow-auto flex items-center md:justify-center">
           {!current ? (
             <p className="text-muted-foreground text-sm">Crie um projeto para visualizar a órbita.</p>
           ) : (
-            <div className="relative" style={{ width: R * 2 + 200, height: R * 2 + 200 }}>
+            <div className="relative shrink-0" style={{ width: R * 2 + 200, height: R * 2 + 200 }}>
               {/* orbit ring */}
               <div className="absolute rounded-full border border-border/60"
                 style={{ width: R * 2, height: R * 2, left: 100, top: 100 }} />
@@ -196,7 +196,7 @@ export default function Orbit() {
         </main>
 
         {/* Info panel */}
-        <aside className="w-[300px] border-l border-border bg-card overflow-y-auto p-4 space-y-4">
+        <aside className="w-full md:w-[300px] md:shrink-0 border-t md:border-t-0 md:border-l border-border bg-card overflow-y-auto p-4 space-y-4">
           {selectedNode ? (
             <>
               <div>

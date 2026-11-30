@@ -88,6 +88,31 @@
 }
 
 @layer utilities {
+  .mobile-canvas {
+    height: 100dvh;
+  }
+
+  @media (max-width: 767px) {
+    .mobile-page {
+      --mobile-nav-height: calc(4rem + env(safe-area-inset-bottom, 0px));
+      padding-bottom: var(--mobile-nav-height);
+    }
+
+    .mobile-page > div:first-child {
+      min-height: calc(100dvh - var(--mobile-nav-height));
+    }
+
+    .mobile-canvas {
+      height: calc(100dvh - var(--mobile-nav-height));
+    }
+
+    .mobile-navigation {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+  }
+
   .glass {
     background: hsl(var(--glass));
     backdrop-filter: blur(16px);
