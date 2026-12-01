@@ -6,4 +6,4 @@
 # Visualização mobile
 - [x] Mover navegação principal para uma barra inferior no celular, preservando o desktop.
 - [x] Ajustar cabeçalho, canvas e espaços para evitar sobreposição.
-- [ ] Verificar navegação autenticada e visualização mobile/desktop.
+- [x] Verificar navegação autenticada e visualização mobile/desktop com conta de teste.
