@@ -101,21 +101,21 @@ export function ProjectList({ projects, onView, onEdit, onAddActivity, onUpdate 
           className="glass rounded-lg p-4 hover:glow-primary transition-all cursor-pointer"
           onClick={() => onView(project)}
         >
-          <div className="flex items-start justify-between gap-3">
+          <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1 flex-wrap">
-                <h3 className="font-semibold truncate">{project.name}</h3>
+                <h3 className="min-w-0 font-semibold break-words leading-snug">{project.name}</h3>
                 <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${statusColors[project.status]}`}>
                   {statusLabels[project.status]}
                 </span>
               </div>
-              <p className="text-sm text-muted-foreground line-clamp-2 mb-2">{project.description}</p>
-              <div className="flex items-center gap-4 text-xs text-muted-foreground flex-wrap">
+              <p className="text-sm text-muted-foreground line-clamp-3 sm:line-clamp-2 break-words leading-relaxed mb-3">{project.description}</p>
+              <div className="flex items-center gap-x-4 gap-y-2 text-xs text-muted-foreground flex-wrap">
                 {project.startDate && (
-                  <span className="flex items-center gap-1">
-                    <CalendarDays className="h-3 w-3" />
-                    {format(new Date(project.startDate), "dd MMM yyyy", { locale: ptBR })}
-                    {project.endDate && ` → ${format(new Date(project.endDate), "dd MMM yyyy", { locale: ptBR })}`}
+                  <span className="flex w-full sm:w-auto flex-wrap items-center gap-x-1 gap-y-1">
+                    <CalendarDays className="h-3 w-3 shrink-0" />
+                    <span className="whitespace-nowrap">{format(new Date(project.startDate), "dd MMM yyyy", { locale: ptBR })}</span>
+                    {project.endDate && <span className="whitespace-nowrap">→ {format(new Date(project.endDate), "dd MMM yyyy", { locale: ptBR })}</span>}
                   </span>
                 )}
                 <span className="flex items-center gap-1">
@@ -127,10 +127,10 @@ export function ProjectList({ projects, onView, onEdit, onAddActivity, onUpdate 
                 </span>
               </div>
             </div>
-            <div className="flex gap-1 shrink-0">
+            <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-2 sm:gap-1 sm:border-0 sm:pt-0">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary" onClick={(e) => { e.stopPropagation(); onAddActivity(project); }}>
+                  <Button aria-label="Adicionar Atividade" variant="ghost" size="icon" className="h-11 w-11 sm:h-8 sm:w-8 text-muted-foreground hover:text-primary" onClick={(e) => { e.stopPropagation(); onAddActivity(project); }}>
                     <Plus className="h-4 w-4" />
                   </Button>
                 </TooltipTrigger>
@@ -139,7 +139,7 @@ export function ProjectList({ projects, onView, onEdit, onAddActivity, onUpdate 
               {project.status !== 'paused' && project.status !== 'finished' && (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-warning" onClick={(e) => handlePauseClick(e, project)}>
+                    <Button aria-label="Paralisar Projeto" variant="ghost" size="icon" className="h-11 w-11 sm:h-8 sm:w-8 text-muted-foreground hover:text-warning" onClick={(e) => handlePauseClick(e, project)}>
                       <PauseCircle className="h-4 w-4" />
                     </Button>
                   </TooltipTrigger>
@@ -149,7 +149,7 @@ export function ProjectList({ projects, onView, onEdit, onAddActivity, onUpdate 
               {project.status !== 'finished' && (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-success" onClick={(e) => handleFinishClick(e, project)}>
+                    <Button aria-label="Finalizar Projeto" variant="ghost" size="icon" className="h-11 w-11 sm:h-8 sm:w-8 text-muted-foreground hover:text-success" onClick={(e) => handleFinishClick(e, project)}>
                       <CheckCircle2 className="h-4 w-4" />
                     </Button>
                   </TooltipTrigger>
@@ -158,7 +158,7 @@ export function ProjectList({ projects, onView, onEdit, onAddActivity, onUpdate 
               )}
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary" onClick={(e) => { e.stopPropagation(); onView(project); }}>
+                  <Button aria-label="Visualizar" variant="ghost" size="icon" className="h-11 w-11 sm:h-8 sm:w-8 text-muted-foreground hover:text-primary" onClick={(e) => { e.stopPropagation(); onView(project); }}>
                     <Eye className="h-4 w-4" />
                   </Button>
                 </TooltipTrigger>
@@ -166,7 +166,7 @@ export function ProjectList({ projects, onView, onEdit, onAddActivity, onUpdate 
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-accent-foreground" onClick={(e) => { e.stopPropagation(); onEdit(project); }}>
+                  <Button aria-label="Editar" variant="ghost" size="icon" className="h-11 w-11 sm:h-8 sm:w-8 text-muted-foreground hover:text-accent-foreground" onClick={(e) => { e.stopPropagation(); onEdit(project); }}>
                     <Pencil className="h-4 w-4" />
                   </Button>
                 </TooltipTrigger>
