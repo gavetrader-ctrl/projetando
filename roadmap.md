@@ -11,3 +11,8 @@
 # Leitura dos cards de projetos
 - [x] Dar largura total aos textos e separar ações no celular.
 - [x] Conferir cards e ações em celular e computador.
+
+# Calendário de planejamento
+- [x] Exibir planejamento diário, semanal em sete colunas e mensal, com navegação por período.
+- [x] Permitir agendar no dia selecionado, editar e concluir mantendo os vínculos existentes.
+- [x] Testar datas e verificar o fluxo no computador e celular.

@@ -37,11 +37,12 @@ interface Props {
   ideas?: Idea[];
   planned?: boolean;
   defaultProjectId?: string | null;
+  defaultDate?: string;
 }
 
 const CATEGORIES = ['geral', 'trabalho', 'pessoal', 'estudo', 'saúde', 'espiritual', 'financeiro', 'outro'];
 
-export function DailyActivityFormDialog({ open, onOpenChange, onSubmit, onDelete, editing, projects, ideas = [], planned = false, defaultProjectId }: Props) {
+export function DailyActivityFormDialog({ open, onOpenChange, onSubmit, onDelete, editing, projects, ideas = [], planned = false, defaultProjectId, defaultDate }: Props) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('geral');
@@ -85,7 +86,7 @@ export function DailyActivityFormDialog({ open, onOpenChange, onSubmit, onDelete
         setTitle('');
         setDescription('');
         setCategory('geral');
-        setActivityDate(format(new Date(), 'yyyy-MM-dd'));
+        setActivityDate(defaultDate || format(new Date(), 'yyyy-MM-dd'));
         setStartTime('');
         setEndTime('');
         setProjectId(defaultProjectId || 'none');
@@ -95,7 +96,7 @@ export function DailyActivityFormDialog({ open, onOpenChange, onSubmit, onDelete
         setIsPlanned(planned);
       }
     }
-  }, [open, editing, defaultProjectId, planned]);
+  }, [open, editing, defaultProjectId, planned, defaultDate]);
 
   const handleSave = () => {
     if (!title.trim()) return;

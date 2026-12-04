@@ -11,6 +11,7 @@ import { DailyActivity, useDailyActivities } from '@/hooks/useDailyActivities';
 import { Project } from '@/types/project';
 import { useIdeas } from '@/store/useStore';
 import { DailyActivityFormDialog } from './DailyActivityFormDialog';
+import { PlanningCalendar } from './PlanningCalendar';
 
 interface Props {
   projects: Project[];
@@ -28,6 +29,7 @@ export function DailyActivitiesPanel({ projects, compact = false, defaultDateFil
   const [editing, setEditing] = useState<DailyActivity | null>(null);
   const [mode, setMode] = useState<'history' | 'planned'>('history');
   const [planNew, setPlanNew] = useState(false);
+  const [planDate, setPlanDate] = useState<string>();
   const { ideas } = useIdeas();
   const ideaName = (id: string | null) => id ? ideas.find(i => i.id === id)?.title : null;
   const fmtDur = (m: number) => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}min` : ''}` : `${m}min`;
@@ -76,27 +78,25 @@ export function DailyActivitiesPanel({ projects, compact = false, defaultDateFil
     const map = new Map<string, DailyActivity[]>();
     filtered.forEach(a => {
       if (!map.has(a.activityDate)) map.set(a.activityDate, []);
-      map.get(a.activityDate)!.push(a);
+      map.get(a.activityDate)?.push(a);
     });
     map.forEach(list => list.sort((x, y) => mode === 'planned' ? x.startTime.localeCompare(y.startTime) : y.startTime.localeCompare(x.startTime)));
     return Array.from(map.entries()).sort((a, b) => mode === 'planned' ? a[0].localeCompare(b[0]) : b[0].localeCompare(a[0]));
   }, [filtered, mode]);
-  const todayStr = format(new Date(), 'yyyy-MM-dd');
-
   const shown = compact ? grouped.slice(0, 2) : grouped;
 
   return (
-    <Card className="p-4 space-y-4 bg-card/60 backdrop-blur border-primary/20">
+    <Card className="min-w-0 p-4 space-y-4 bg-card/60 backdrop-blur border-primary/20">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 className="font-display tracking-wider text-lg text-primary">Atividades Diárias</h2>
           <p className="text-xs text-muted-foreground">{filtered.length} registro(s)</p>
         </div>
         <div className="flex gap-2 flex-wrap">
-          <Button variant="outline" onClick={() => { setEditing(null); setPlanNew(true); setOpen(true); }} className="gap-2 border-accent/50 text-accent">
+          <Button variant="outline" onClick={() => { setEditing(null); setMode('planned'); setPlanDate(undefined); setPlanNew(true); setOpen(true); }} className="gap-2 border-accent/50 text-accent">
             <CalendarClock className="h-4 w-4" /> Planejar
           </Button>
-          <Button onClick={() => { setEditing(null); setPlanNew(false); setOpen(true); }} className="bg-primary text-primary-foreground gap-2">
+          <Button onClick={() => { setEditing(null); setPlanDate(undefined); setPlanNew(false); setOpen(true); }} className="bg-primary text-primary-foreground gap-2">
             <Plus className="h-4 w-4" /> Nova Atividade
           </Button>
         </div>
@@ -141,14 +141,21 @@ export function DailyActivitiesPanel({ projects, compact = false, defaultDateFil
         </Select>
       </div>
 
-      {shown.length === 0 ? (
+      {mode === 'planned' ? (
+        <PlanningCalendar activities={filtered}
+          onAdd={date => { setPlanDate(date); setEditing(null); setPlanNew(true); setOpen(true); }}
+          onEdit={activity => { setEditing(activity); setOpen(true); }}
+          onComplete={activity => { void updateActivity(activity.id, { isPlanned: false }); }}
+          linkedName={activity => [projectName(activity.projectId), ideaName(activity.ideaId)].filter(Boolean).join(' · ') || undefined}
+        />
+      ) : shown.length === 0 ? (
         <p className="text-sm text-muted-foreground text-center py-6">Nenhuma atividade encontrada.</p>
       ) : (
         <div className="space-y-4 max-h-[600px] overflow-y-auto pr-1">
           {shown.map(([date, items]) => (
             <div key={date}>
-              <h3 className={`text-xs uppercase tracking-widest font-display mb-2 ${mode === 'planned' && date < todayStr ? 'text-destructive' : 'text-primary/80'}`}>
-                {mode === 'planned' && date < todayStr && 'Atrasada · '}{mode === 'planned' && date === todayStr && 'Hoje · '}{format(parseISO(date), "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
+              <h3 className="text-xs uppercase tracking-widest font-display mb-2 text-primary/80">
+                {format(parseISO(date), "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
               </h3>
               <div className="space-y-2">
                 {items.map(a => {
@@ -198,6 +205,7 @@ export function DailyActivitiesPanel({ projects, compact = false, defaultDateFil
         projects={projects}
         ideas={ideas}
         planned={planNew}
+        defaultDate={planDate}
       />
     </Card>
   );
